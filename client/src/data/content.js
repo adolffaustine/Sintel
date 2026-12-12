@@ -176,7 +176,7 @@ export const content = {
     ]
   },
   "contactInfo": {
-    "email": "support@sintel.co.tz",
+    "email": "info@sinteltechnology.co.tz",
     "phones": ["+255 798 915 615", "+255 628 298 427"]
   },
   "footer": {

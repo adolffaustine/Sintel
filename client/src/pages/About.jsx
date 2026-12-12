@@ -10,34 +10,41 @@ const INTRO =
 
 export default function About() {
   const content = useSiteContent();
-  const { team } = content;
+  const bannerImage = content.contact?.image || '/images/about-banner.jpg';
+  const { title: bannerTitle, subtitle: bannerSubtitle } = content.contact;
 
   return (
     <>
-      <section className="about-banner">
-        <div className="about-banner__image">
-          <div className="about-banner__fallback" />
+      <section className="about-banner contact-page__banner">
+        <div className="about-banner__image contact-page__banner-image-wrap">
+          <div className="about-banner__fallback contact-page__banner-fallback" aria-hidden="true" />
           <img
-            src="https://images.unsplash.com/photo-1504197614791-21045513b0b7?q=80&w=1200&auto=format&fit=crop"
-            alt="Engineering team working"
-            className="about-banner__img"
+            src={bannerImage}
+            alt="Sintel Technologies engineering team collaborating"
+            className="about-banner__img contact-page__banner-image"
             loading="eager"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
-          <div className="about-banner__overlay" />
-          <div className="about-banner__content">
-            <Reveal as="div" className="about-banner__head">
-              <h1 className="section-title">Who We Are<span className="section-title__underline" aria-hidden="true" /></h1>
-              <p className="about-banner__sub">{INTRO}</p>
+          <div className="about-banner__overlay contact-page__banner-overlay" aria-hidden="true" />
+          <div className="about-banner__content contact-page__banner-content container">
+            <Reveal as="div" className="about-banner__head contact-page__banner-head">
+              <h1 className="contact-page__banner-title">{bannerTitle}</h1>
+              <p className="contact-page__banner-sub">{bannerSubtitle || INTRO}</p>
             </Reveal>
           </div>
         </div>
       </section>
 
-      <VisionMission />
-      <Values />
-      <WhyInvest />
-      <Team />
+      <div className="container about-page__container">
+        <Reveal as="div" className="section-head">
+          <h2 className="section-title">Who We Are<span className="section-title__underline" aria-hidden="true" /></h2>
+          <p className="section-subtitle">{INTRO}</p>
+        </Reveal>
+        <VisionMission />
+        <Values />
+        <WhyInvest />
+        <Team />
+      </div>
     </>
   );
 }

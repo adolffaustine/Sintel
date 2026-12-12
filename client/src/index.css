@@ -2373,14 +2373,14 @@ body {
 /* ---------------------------------------------------------------------- */
 .about-banner {
   position: relative;
-  min-height: 340px;
+  height: 260px;
   overflow: hidden;
   margin-bottom: 0;
 }
 .about-banner__image {
   position: relative;
   width: 100%;
-  height: 340px;
+  height: 260px;
 }
 .about-banner__img {
   width: 100%;
@@ -2396,24 +2396,23 @@ body {
 }
 .about-banner__content {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  bottom: 0;
+  left: 0;
+  right: 0;
   padding: 48px;
   z-index: 2;
   color: #fff;
 }
 .about-banner__head h1 {
   color: #fff;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 800;
-  margin: 0 0 12px 0;
+  margin: 0 0 8px 0;
 }
 .about-banner__sub {
   color: rgba(255,255,255,0.85);
-  font-size: 1.15rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.6;
   max-width: 640px;
   margin: 0;
   text-shadow: 0 2px 8px rgba(0,0,0,0.35);
@@ -2475,6 +2474,10 @@ body {
   text-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
 .contact-page__container {
+  padding-top: 40px;
+  padding-bottom: 60px;
+}
+.about-page__container {
   padding-top: 40px;
   padding-bottom: 60px;
 }
