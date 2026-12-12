@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090c1e"/>
+      <stop offset="50%" stop-color="#111636"/>
+      <stop offset="100%" stop-color="#071923"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.3" cy="0.35" r="0.55">
+      <stop offset="0%" stop-color="#7c5cff" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.75" cy="0.65" r="0.55">
+      <stop offset="0%" stop-color="#22f2c0" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#22f2c0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22f2c0"/>
+      <stop offset="50%" stop-color="#7c5cff"/>
+      <stop offset="100%" stop-color="#ff5ca8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glowA)"/>
+  <rect width="800" height="450" fill="url(#glowB)"/>
+  <!-- Sound / language waveforms -->
+  <path d="M40 265 Q130 185 220 265 T400 265 T580 265 T760 265" fill="none" stroke="url(#wave)" stroke-width="3" stroke-opacity="0.5"/>
+  <path d="M40 280 Q140 340 240 275 T440 275 T640 275 T760 275" fill="none" stroke="#22f2c0" stroke-width="2" stroke-opacity="0.35"/>
+  <!-- Conversational glass bubbles -->
+  <g transform="translate(130, 85)">
+    <rect x="0" y="0" width="290" height="92" rx="18" fill="#121e3f" fill-opacity="0.88" stroke="#7c5cff" stroke-width="2"/>
+    <circle cx="34" cy="34" r="14" fill="#7c5cff" fill-opacity="0.3" stroke="#7c5cff" stroke-width="2"/>
+    <rect x="64" y="24" width="180" height="10" rx="5" fill="#ffffff" fill-opacity="0.72"/>
+    <rect x="64" y="46" width="130" height="8" rx="4" fill="#ffffff" fill-opacity="0.35"/>
+    <rect x="64" y="64" width="90" height="8" rx="4" fill="#7c5cff" fill-opacity="0.65"/>
+  </g>
+  <g transform="translate(360, 195)">
+    <rect x="0" y="0" width="310" height="104" rx="18" fill="#0c2633" fill-opacity="0.92" stroke="#22f2c0" stroke-width="2"/>
+    <circle cx="36" cy="36" r="15" fill="#22f2c0" fill-opacity="0.25" stroke="#22f2c0" stroke-width="2"/>
+    <circle cx="36" cy="36" r="5" fill="#22f2c0"/>
+    <rect x="68" y="24" width="205" height="10" rx="5" fill="#22f2c0" fill-opacity="0.85"/>
+    <rect x="68" y="48" width="175" height="8" rx="4" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="68" y="68" width="115" height="16" rx="8" fill="#22f2c0" fill-opacity="0.22" stroke="#22f2c0" stroke-width="1"/>
+  </g>
+  <!-- Bilingual bridge nodes -->
+  <circle cx="350" cy="185" r="7" fill="#22f2c0"/>
+  <circle cx="425" cy="145" r="5" fill="#7c5cff"/>
+  <circle cx="240" cy="345" r="6" fill="#ff5ca8"/>
+  <circle cx="590" cy="130" r="8" fill="#22f2c0" fill-opacity="0.5"/>
+</svg>
