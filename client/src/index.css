@@ -1912,6 +1912,7 @@ body {
 .hero-dark__inner {
   position: relative;
   z-index: 1;
+  text-align: center;
   display: grid;
   grid-template-columns: 60% 40%;
   gap: 48px;
@@ -1924,6 +1925,7 @@ body {
 /* ── Left — text content ─────────────────────────────────────── */
 .hero-dark__content {
   opacity: 0;
+  text-align: center;
 }
 .hero-dark__content--visible > * {
   animation: hero-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
