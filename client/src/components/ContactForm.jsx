@@ -12,10 +12,6 @@ const INQUIRY_TYPES = [
 ];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Existing default inquiry type when the form is opened with no router
-// state (e.g. direct nav to /contact) — preserved from the pre-router
-// behavior of this form.
 const DEFAULT_INQUIRY_TYPE = 'investor';
 
 function buildInitialForm(inquiryType) {
@@ -36,12 +32,9 @@ const STATUS = {
   UNAVAILABLE: 'unavailable',
 };
 
-export default function ContactForm() {
+export default function ContactForm({ embedded = false }) {
   const content = useSiteContent();
   const location = useLocation();
-  // Arriving via the Nav/Home "Partner With Us" CTA passes
-  // state={{ inquiryType: 'investor' }} so the select pre-selects that
-  // option; otherwise fall back to the form's existing default.
   const initialInquiryType = location.state?.inquiryType || DEFAULT_INQUIRY_TYPE;
 
   const { title, subtitle, investorNote } = content.contact;
@@ -82,7 +75,7 @@ export default function ContactForm() {
     setErrorMessage('');
 
     try {
-      const response = await fetch('/volt/sintel-technologies/api/contact', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -130,6 +123,98 @@ export default function ContactForm() {
 
   const isSubmitting = status === STATUS.SUBMITTING;
 
+  const formElement = (
+    <form className="contact-form" onSubmit={handleSubmit} noValidate>
+      <div className="contact-form__row">
+        <div className="contact-form__field">
+          <label htmlFor="name">Name *</label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            value={form.name}
+            onChange={handleChange('name')}
+            aria-invalid={Boolean(fieldErrors.name)}
+          />
+          {fieldErrors.name && <span className="contact-form__field-error">{fieldErrors.name}</span>}
+        </div>
+
+        <div className="contact-form__field">
+          <label htmlFor="email">Email *</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange('email')}
+            aria-invalid={Boolean(fieldErrors.email)}
+          />
+          {fieldErrors.email && <span className="contact-form__field-error">{fieldErrors.email}</span>}
+        </div>
+      </div>
+
+      <div className="contact-form__row">
+        <div className="contact-form__field">
+          <label htmlFor="organization">Organization (optional)</label>
+          <input
+            id="organization"
+            type="text"
+            autoComplete="organization"
+            value={form.organization}
+            onChange={handleChange('organization')}
+          />
+        </div>
+
+        <div className="contact-form__field">
+          <label htmlFor="inquiryType">Inquiry Type</label>
+          <select id="inquiryType" value={form.inquiryType} onChange={handleChange('inquiryType')}>
+            {INQUIRY_TYPES.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="contact-form__field">
+        <label htmlFor="message">Message *</label>
+        <textarea
+          id="message"
+          rows={5}
+          value={form.message}
+          onChange={handleChange('message')}
+          aria-invalid={Boolean(fieldErrors.message)}
+        />
+        {fieldErrors.message && <span className="contact-form__field-error">{fieldErrors.message}</span>}
+      </div>
+
+      {status === STATUS.SUCCESS && (
+        <p className="contact-form__status contact-form__status--success" role="status">
+          Thank you — your message has been received. We'll be in touch shortly.
+        </p>
+      )}
+      {status === STATUS.UNAVAILABLE && (
+        <p className="contact-form__status contact-form__status--warning" role="alert">
+          {errorMessage}
+        </p>
+      )}
+      {status === STATUS.ERROR && errorMessage && (
+        <p className="contact-form__status contact-form__status--error" role="alert">
+          {errorMessage}
+        </p>
+      )}
+
+      <button type="submit" className="btn btn--primary btn--lg contact-form__submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Sending…' : 'Send Message'}
+      </button>
+    </form>
+  );
+
+  if (embedded) {
+    return formElement;
+  }
+
   return (
     <section id="contact" className="section contact">
       <div className="container contact__inner">
@@ -158,91 +243,7 @@ export default function ContactForm() {
         </Reveal>
 
         <Reveal className="contact__form-wrap" delay={100}>
-          <form className="contact-form" onSubmit={handleSubmit} noValidate>
-            <div className="contact-form__row">
-              <div className="contact-form__field">
-                <label htmlFor="name">Name *</label>
-                <input
-                  id="name"
-                  type="text"
-                  autoComplete="name"
-                  value={form.name}
-                  onChange={handleChange('name')}
-                  aria-invalid={Boolean(fieldErrors.name)}
-                />
-                {fieldErrors.name && <span className="contact-form__field-error">{fieldErrors.name}</span>}
-              </div>
-
-              <div className="contact-form__field">
-                <label htmlFor="email">Email *</label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={handleChange('email')}
-                  aria-invalid={Boolean(fieldErrors.email)}
-                />
-                {fieldErrors.email && <span className="contact-form__field-error">{fieldErrors.email}</span>}
-              </div>
-            </div>
-
-            <div className="contact-form__row">
-              <div className="contact-form__field">
-                <label htmlFor="organization">Organization (optional)</label>
-                <input
-                  id="organization"
-                  type="text"
-                  autoComplete="organization"
-                  value={form.organization}
-                  onChange={handleChange('organization')}
-                />
-              </div>
-
-              <div className="contact-form__field">
-                <label htmlFor="inquiryType">Inquiry Type</label>
-                <select id="inquiryType" value={form.inquiryType} onChange={handleChange('inquiryType')}>
-                  {INQUIRY_TYPES.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="contact-form__field">
-              <label htmlFor="message">Message *</label>
-              <textarea
-                id="message"
-                rows={5}
-                value={form.message}
-                onChange={handleChange('message')}
-                aria-invalid={Boolean(fieldErrors.message)}
-              />
-              {fieldErrors.message && <span className="contact-form__field-error">{fieldErrors.message}</span>}
-            </div>
-
-            {status === STATUS.SUCCESS && (
-              <p className="contact-form__status contact-form__status--success" role="status">
-                Thank you — your message has been received. We'll be in touch shortly.
-              </p>
-            )}
-            {status === STATUS.UNAVAILABLE && (
-              <p className="contact-form__status contact-form__status--warning" role="alert">
-                {errorMessage}
-              </p>
-            )}
-            {status === STATUS.ERROR && errorMessage && (
-              <p className="contact-form__status contact-form__status--error" role="alert">
-                {errorMessage}
-              </p>
-            )}
-
-            <button type="submit" className="btn btn--primary btn--lg contact-form__submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending…' : 'Send Message'}
-            </button>
-          </form>
+          {formElement}
         </Reveal>
       </div>
     </section>

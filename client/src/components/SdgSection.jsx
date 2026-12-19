@@ -1,6 +1,9 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useSiteContent } from '../hooks/useContent.js';
 import { sdgColor } from '../data/sdgColors.js';
-import Reveal from './Reveal.jsx';
+import DomainVisual from './DomainVisual.jsx';
+import { Reveal, SplitText, TiltCard } from '../lib/motion.jsx';
 
 export default function SdgSection() {
   const content = useSiteContent();
@@ -9,45 +12,58 @@ export default function SdgSection() {
   return (
     <section id="impact" className="section sdg-section">
       <div className="container">
-        <Reveal as="div" className="section-head">
-          <h2 className="section-title">
-            {title}
-            <span className="section-title__underline" aria-hidden="true" />
-          </h2>
+        <Reveal className="section-head">
+          <p className="eyebrow">
+            <span className="eyebrow__dot" aria-hidden="true" />
+            UN Sustainable Development Goals
+          </p>
+          <SplitText as="h2" text={title} highlight={['Global', 'Goals']} className="section-title" />
+          <span className="section-title__underline" aria-hidden="true" />
           <p className="section-subtitle">{subtitle}</p>
         </Reveal>
 
-        <Reveal className="sdg-section__row">
-          {sdgs.map((sdg) => (
-            <span key={sdg.number} className="sdg-chip" style={{ borderColor: sdgColor(sdg.number) }}>
-              <span className="sdg-chip__num" style={{ background: sdgColor(sdg.number) }}>
-                {sdg.number}
-              </span>
-              <span className="sdg-chip__name">{sdg.name}</span>
-            </span>
-          ))}
-        </Reveal>
-        <div className="sdg-section__visual" aria-hidden="true">
-          {sdgs.map((sdg) => (
-            <span
-              key={sdg.number}
-              className="sdg-badge"
-              style={{
-                background: sdgColor(sdg.number),
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 8px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
-              }}
-            >
-              {sdg.number}
-            </span>
+        <div className="sdg-grid">
+          {sdgs.map((sdg, i) => (
+            <Reveal key={sdg.number} delay={(i % 3) * 70}>
+              <TiltCard
+                className="card sdg-card"
+                max={4}
+                style={{ '--sdg-color': sdgColor(sdg.number) }}
+              >
+                <div className="sdg-card__top">
+                  <span className="sdg-card__num">{sdg.number}</span>
+                  <span className="sdg-card__tag">SDG Goal {sdg.number}</span>
+                </div>
+                <h3 className="sdg-card__name">{sdg.name}</h3>
+                {sdg.project && (
+                  <p className="sdg-card__project">
+                    Linked product: <strong style={{ color: 'var(--text-hi)' }}>{sdg.project}</strong>
+                  </p>
+                )}
+              </TiltCard>
+            </Reveal>
           ))}
         </div>
+
+        <Reveal className="sdg-orbit-wrap" delay={120}>
+          <div className="sdg-orbit__visual">
+            <DomainVisual kind="sdg" />
+          </div>
+          <div>
+            <p className="eyebrow">Accountable Engineering</p>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.5rem, 2.8vw, 2.1rem)', color: 'var(--text-hi)', marginBottom: 14 }}>
+              Impact Designed In — Not Bolted On
+            </h3>
+            <p style={{ color: 'var(--text-mid)', lineHeight: 1.7, marginBottom: 22 }}>
+              Every Sintel prototype is mapped to real community metrics — students reached with inclusive learning tools,
+              smallholder farms guided by local soil data, safe drinking water points monitored proactively, and faster
+              bilingual public-service delivery.
+            </p>
+            <Link to="/contact" state={{ inquiryType: 'grant' }} className="btn btn--primary">
+              Partner on Impact <ArrowRight size={16} />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

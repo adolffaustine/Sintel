@@ -1,21 +1,25 @@
 import { useSiteContent } from '../hooks/useContent.js';
-import Reveal from './Reveal.jsx';
+import { Reveal, TiltCard } from '../lib/motion.jsx';
 
 export default function VisionMission() {
   const content = useSiteContent();
   const { vision, mission } = content;
 
   return (
-    <section id="vision" className="section vision-mission">
+    <section id="vision" className="section section--tight vision-mission">
       <div className="container">
         <div className="vision-mission__grid">
-          <Reveal className="statement-card statement-card--accent">
-            <span className="statement-card__tag">{vision.title}</span>
-            <p className="statement-card__text">{vision.statement}</p>
+          <Reveal>
+            <TiltCard className="statement-card statement-card--accent" max={4}>
+              <span className="statement-card__tag">{vision.title}</span>
+              <p className="statement-card__text">{vision.statement}</p>
+            </TiltCard>
           </Reveal>
-          <Reveal className="statement-card statement-card--violet" delay={120}>
-            <span className="statement-card__tag">{mission.title}</span>
-            <p className="statement-card__text">{mission.statement}</p>
+          <Reveal delay={110}>
+            <TiltCard className="statement-card statement-card--violet" max={4}>
+              <span className="statement-card__tag">{mission.title}</span>
+              <p className="statement-card__text">{mission.statement}</p>
+            </TiltCard>
           </Reveal>
         </div>
       </div>

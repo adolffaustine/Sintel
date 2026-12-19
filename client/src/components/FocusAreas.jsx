@@ -1,6 +1,7 @@
-import { BrainCircuit, RadioTower, Globe, Cpu, Network, Sprout } from 'lucide-react';
+import { BrainCircuit, Cpu, Globe, Network, RadioTower, Sprout } from 'lucide-react';
 import { useSiteContent } from '../hooks/useContent.js';
-import Reveal from './Reveal.jsx';
+import DomainVisual from './DomainVisual.jsx';
+import { Reveal, SplitText, TiltCard } from '../lib/motion.jsx';
 import { cardAccentStyle } from '../utils/cardAccent.js';
 
 const ICONS = {
@@ -17,41 +18,35 @@ export default function FocusAreas() {
   return (
     <section id="focus-areas" className="section focus-areas">
       <div className="container">
-        <Reveal as="div" className="section-head">
-          <p className="eyebrow">What We Build</p>
-          <h2 className="section-title">
-            Different Domains, One Engineering Team<span className="section-title__underline" aria-hidden="true" />
-          </h2>
+        <Reveal className="section-head">
+          <p className="eyebrow">Core Engineering Domains</p>
+          <SplitText
+            as="h2"
+            text="Six Disciplines, One Engineering Team"
+            highlight={['One', 'Engineering']}
+            className="section-title"
+          />
+          <span className="section-title__underline" aria-hidden="true" />
         </Reveal>
 
         <div className="focus-areas__grid">
           {content.focusAreas.map((area, i) => {
             const Icon = ICONS[area.icon] || Cpu;
+            const kind = area.visual || area.icon || 'ai';
             return (
-              <Reveal
-                key={area.title}
-                className="card focus-card"
-                delay={(i % 3) * 90}
-                style={cardAccentStyle(i)}
-              >
-                <div className="focus-card__image-wrap">
-                  {area.image ? (
-                    <img
-                      src={area.image}
-                      alt={area.title}
-                      className="focus-card__image"
-                      loading="eager"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : null}
-                  <div className="focus-card__image-fallback">
-                    <span className="focus-card__fallback-icon">
-                      <Icon size={20} strokeWidth={1.75} />
-                    </span>
+              <Reveal key={area.title} delay={(i % 3) * 80}>
+                <TiltCard className="card focus-card" max={5} style={cardAccentStyle(i)}>
+                  <div className="focus-card__visual">
+                    <DomainVisual kind={kind} />
                   </div>
-                </div>
-                <h3 className="focus-card__title">{area.title}</h3>
-                <p className="focus-card__desc">{area.description}</p>
+                  <div className="focus-card__head">
+                    <span className="focus-card__icon">
+                      <Icon size={19} strokeWidth={1.85} />
+                    </span>
+                    <h3 className="focus-card__title">{area.title}</h3>
+                  </div>
+                  <p className="focus-card__desc">{area.description}</p>
+                </TiltCard>
               </Reveal>
             );
           })}

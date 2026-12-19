@@ -24,19 +24,26 @@ app.use(helmet({
 app.use(compression());
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '';
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 app.use((req, res, next) => {
-  if (ALLOWED_ORIGIN) {
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Admin-Token');
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.length > 0 && origin) {
+    if (ALLOWED_ORIGINS.includes('*') || ALLOWED_ORIGINS.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS.includes('*') ? '*' : origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Admin-Token');
+    }
     if (req.method === 'OPTIONS') return res.sendStatus(204);
   }
   next();
 });
 
 // ── Body parser ───────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '4mb' }));
 
 // ── Rate limiters ─────────────────────────────────────────────────────────────
 const contactLimiter = rateLimit({
@@ -55,18 +62,14 @@ const loginLimiter = rateLimit({
   message: { ok: false, error: 'too many login attempts, please try again later' },
 });
 
-// ── Multer (image uploads) ────────────────────────────────────────────────────
+// ── Multer (persistent image uploads outside client/dist) ─────────────────────
 const UPLOAD_MAX_MB = parseInt(process.env.UPLOAD_MAX_SIZE_MB || '5', 10);
-const uploadDistDir = path.join(__dirname, 'client', 'dist', 'uploads');
-const uploadPublicDir = path.join(__dirname, 'client', 'public', 'uploads');
+const uploadsDir = path.join(__dirname, 'uploads');
 
-// Ensure upload directories exist
-[uploadDistDir, uploadPublicDir].forEach((dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-});
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDistDir),
+  destination: (_req, _file, cb) => cb(null, uploadsDir),
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     const unique = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
@@ -307,17 +310,13 @@ app.post('/api/admin/upload', requireAdmin((req, res) => {
     if (!req.file) {
       return res.status(400).json({ ok: false, error: 'no file uploaded' });
     }
-    // Also copy to client/public/uploads for dev server access
-    const publicPath = path.join(uploadPublicDir, req.file.filename);
-    try {
-      fs.copyFileSync(req.file.path, publicPath);
-    } catch { /* ignore if public dir not writable */ }
-
     res.json({ ok: true, url: `/uploads/${req.file.filename}` });
   });
 }));
 
-// ── Serve React SPA ───────────────────────────────────────────────────────────
+// ── Serve persistent uploads & React SPA ──────────────────────────────────────
+app.use('/uploads', express.static(uploadsDir, { maxAge: '30d' }));
+
 const distDir = path.join(__dirname, 'client', 'dist');
 app.use(express.static(distDir));
 
@@ -328,5 +327,18 @@ app.get(/^(?!\/api\/).*/, (_req, res) => {
 
 // ── Start server ──────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 4031;
-app.listen(PORT, '0.0.0.0', () => console.log(`Sintel Technologies server listening on port ${PORT}`))
+const server = app.listen(PORT, '0.0.0.0', () => console.log(`Sintel Technologies server listening on port ${PORT}`))
   .on('error', (e) => { console.error('listen failed:', e.message); process.exit(1); });
+
+function shutdown(signal) {
+  console.log(`[server] ${signal} received, shutting down gracefully`);
+  server.close(async () => {
+    if (pool) {
+      try { await pool.end(); } catch { /* ignore */ }
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

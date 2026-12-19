@@ -1,20 +1,19 @@
+import { BarChart3, Briefcase, Code2, Cpu, Scale, Shield } from 'lucide-react';
 import { useSiteContent } from '../hooks/useContent.js';
-import Reveal from './Reveal.jsx';
+import { Reveal, SplitText, TiltCard } from '../lib/motion.jsx';
 import { cardAccentStyle } from '../utils/cardAccent.js';
 
-function initials(name) {
-  return name.slice(0, 2).toUpperCase();
-}
+const ICONS = {
+  shield: Shield,
+  cpu: Cpu,
+  briefcase: Briefcase,
+  'bar-chart': BarChart3,
+  code: Code2,
+  scale: Scale,
+};
 
-function fanStyle(index, total) {
-  const mid = (total - 1) / 2;
-  const offset = index - mid;
-  return {
-    '--fan-x': `${offset * 46}px`,
-    '--fan-y': `${Math.abs(offset) * 10}px`,
-    '--fan-rot': `${offset * 8}deg`,
-    '--fan-z': total - index,
-  };
+function initials(name) {
+  return String(name || 'ST').trim().slice(0, 2).toUpperCase();
 }
 
 export default function Team() {
@@ -24,55 +23,34 @@ export default function Team() {
   return (
     <section id="team" className="section team">
       <div className="container">
-        <Reveal as="div" className="team__inner">
-          <h2 className="section-title section-title--center">
-            {title}
-            <span className="section-title__underline section-title__underline--center" aria-hidden="true" />
-          </h2>
-          <p className="team__subtitle">{subtitle}</p>
+        <Reveal className="section-head section-head--center">
+          <p className="eyebrow">Leadership & Builders</p>
+          <SplitText as="h2" text={title} highlight={['Engineers,', 'Purpose']} className="section-title section-title--center" />
+          <span className="section-title__underline section-title__underline--center" aria-hidden="true" />
+          <p className="section-subtitle">{subtitle}</p>
         </Reveal>
 
-        <Reveal className="team__cluster" delay={100}>
-          {members.map((member, i) => (
-            <button
-              key={member.name}
-              type="button"
-              className="team-avatar"
-              style={{ ...fanStyle(i, members.length), ...cardAccentStyle(i) }}
-              aria-label={`${member.name}${member.role ? `, ${member.role}` : ''}`}
-            >
-              {member.photo ? (
-                <>
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    className="team-avatar__photo"
-                    loading="eager"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                  />
-                  <div className="team-avatar__photo-fallback">
-                    <span className="team-avatar__circle">{initials(member.name)}</span>
+        <div className="team__grid">
+          {members.map((member, i) => {
+            const Icon = ICONS[member.icon] || Cpu;
+            return (
+              <Reveal key={`${member.name}-${i}`} delay={(i % 3) * 70}>
+                <TiltCard className="card team-card" max={4} style={cardAccentStyle(i)}>
+                  <div className="team-card__avatar" aria-hidden="true">
+                    {initials(member.name)}
                   </div>
-                </>
-              ) : (
-                <span className="team-avatar__circle">{initials(member.name)}</span>
-              )}
-              <span className="team-avatar__tip">
-                <span className="team-avatar__tip-name">{member.name}</span>
-                {member.role && <span className="team-avatar__tip-role">{member.role}</span>}
-              </span>
-            </button>
-          ))}
-        </Reveal>
-
-        <div className="team__roster">
-          {members.map((member, i) => (
-            <Reveal key={member.name} as="span" className="team-roster__item" delay={(i % 3) * 60}>
-              <span className="team-roster__dot" style={cardAccentStyle(i)} aria-hidden="true" />
-              <span className="team-roster__name">{member.name}</span>
-              {member.role && <span className="team-roster__role"> · {member.role}</span>}
-            </Reveal>
-          ))}
+                  <div className="team-card__info">
+                    <span className="team-card__name">{member.name}</span>
+                    {member.role && <span className="team-card__role">{member.role}</span>}
+                    <span className="team-card__discipline" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 2 }}>
+                      <Icon size={13} />
+                      {member.discipline || 'Sintel Technologies'}
+                    </span>
+                  </div>
+                </TiltCard>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

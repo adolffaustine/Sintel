@@ -18,7 +18,16 @@ export function mergeContent(sections) {
   const merged = { ...staticContent };
   Object.entries(sections || {}).forEach(([key, val]) => {
     if (val === null || val === undefined) return;
-    merged[key] = val;
+    if (
+      typeof val === 'object' &&
+      !Array.isArray(val) &&
+      typeof staticContent[key] === 'object' &&
+      !Array.isArray(staticContent[key])
+    ) {
+      merged[key] = { ...staticContent[key], ...val };
+    } else {
+      merged[key] = val;
+    }
   });
   return merged;
 }
@@ -37,7 +46,7 @@ export function ContentProvider({ children }) {
     merged: mergeContent(sections),
     ready: sections !== null,
   };
-  
+
   return createElement(ContentCtx.Provider, { value }, children);
 }
 
